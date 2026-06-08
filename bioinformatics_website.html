@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioCS Lab — Bioinformatics & CS Tools</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f0f4f8;color:#1a1a1a;min-height:100vh}
+nav{background:#fff;border-bottom:1px solid #e0e0e0;padding:0 2rem;display:flex;align-items:center;gap:1.5rem;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.logo{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;color:#0f6e56;white-space:nowrap}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap}
+.nav-btn{background:none;border:none;cursor:pointer;padding:6px 13px;border-radius:6px;font-size:13px;color:#555;transition:all .15s;font-weight:500}
+.nav-btn:hover{background:#e8f5f0;color:#0f6e56}
+.nav-btn.active{background:#e8f5f0;color:#0f6e56;font-weight:700}
+.page{display:none;padding:2rem;max-width:960px;margin:0 auto}
+.page.active{display:block}
+h2{font-size:20px;font-weight:700;margin-bottom:1.5rem;display:flex;align-items:center;gap:8px}
+h3{font-size:14px;font-weight:700;margin-bottom:.6rem;color:#444}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+label{font-size:13px;color:#666;display:block;margin-bottom:4px;font-weight:500}
+textarea,input[type=text],select{width:100%;padding:9px 12px;border:1px solid #ccc;border-radius:8px;background:#fafafa;color:#1a1a1a;font-size:14px;font-family:'Courier New',monospace;margin-bottom:12px;resize:vertical;outline:none}
+textarea:focus,input[type=text]:focus,select:focus{border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,.12)}
+button.primary{background:#1D9E75;color:#fff;border:none;padding:9px 22px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s}
+button.primary:hover{background:#0f6e56}
+button.secondary{background:#f0f4f8;color:#333;border:1px solid #ccc;padding:9px 16px;border-radius:8px;font-size:14px;cursor:pointer;margin-left:8px;transition:all .15s;font-weight:500}
+button.secondary:hover{background:#e0e8ef}
+.result-box{background:#f7f9fc;border:1px solid #e0e0e0;border-radius:8px;padding:12px;font-family:'Courier New',monospace;font-size:13px;word-break:break-all;line-height:1.7;margin-top:6px;white-space:pre-wrap;color:#1a1a1a;min-height:36px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.metric{background:#f0f4f8;border-radius:8px;padding:.75rem 1rem;border:1px solid #e0e8ef}
+.metric-val{font-size:20px;font-weight:700;color:#1D9E75;word-break:break-all}
+.metric-label{font-size:11px;color:#666;margin-top:3px}
+.gc-bar{height:12px;border-radius:6px;background:#e0e8ef;margin:8px 0;overflow:hidden}
+.gc-fill{height:100%;background:linear-gradient(90deg,#1D9E75,#5DCAA5);border-radius:6px;transition:width .4s}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:2rem}
+.tool-card{background:#fff;border:1px solid #e0e0e0;border-radius:12px;padding:1.25rem;cursor:pointer;transition:all .2s;text-align:center}
+.tool-card:hover{border-color:#1D9E75;background:#f0faf6;transform:translateY(-2px);box-shadow:0 4px 12px rgba(29,158,117,.1)}
+.tool-card .icon{font-size:32px;margin-bottom:10px;display:block}
+.tool-card h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.tool-card p{font-size:12px;color:#666;line-height:1.4}
+.align-match{color:#1D9E75;font-weight:700}
+.align-mismatch{color:#e24b4a;font-weight:700}
+.align-gap{color:#aaa}
+.codon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:5px;font-size:12px}
+.codon-cell{background:#f0f4f8;border-radius:6px;padding:5px 7px;text-align:center;font-family:'Courier New',monospace}
+.codon-key{color:#1D9E75;font-weight:700;display:block}
+canvas{width:100%!important;border-radius:8px}
+.err{color:#c0392b;font-size:13px;padding:9px 12px;background:#fdf0ef;border-radius:8px;margin-top:8px;border-left:3px solid #e24b4a}
+.tab-row{display:flex;gap:4px;margin-bottom:1rem;border-bottom:2px solid #e0e0e0;padding-bottom:0;flex-wrap:wrap}
+.tab{background:none;border:none;cursor:pointer;padding:8px 16px;font-size:13px;color:#666;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;font-weight:500}
+.tab.active{color:#1D9E75;border-bottom-color:#1D9E75;font-weight:700}
+.home-hero{text-align:center;padding:3rem 1rem 2rem;border-bottom:1px solid #e0e0e0;margin-bottom:2rem;background:linear-gradient(135deg,#e8f5f0,#f0f8ff);border-radius:16px;margin-bottom:2rem}
+.home-hero h1{font-size:32px;font-weight:700;margin-bottom:.5rem;color:#0f6e56}
+.home-hero p{color:#555;font-size:16px}
+.home-hero .tagline{display:inline-block;background:#1D9E75;color:#fff;padding:4px 16px;border-radius:20px;font-size:13px;margin-bottom:1rem;font-weight:600}
+.badge-stop{display:inline-block;background:#fdf0ef;color:#c0392b;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600}
+.badge-start{display:inline-block;background:#e8f5f0;color:#0f6e56;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600}
+.codon-breakdown{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.codon-pill{background:#f0f4f8;border-radius:8px;padding:6px 10px;text-align:center;font-family:'Courier New',monospace;font-size:12px;border:1px solid #e0e8ef}
+.codon-pill .dna{color:#1D9E75;font-weight:700;font-size:13px}
+.codon-pill .aa{color:#555;font-size:11px;margin-top:2px}
+section-title{font-size:13px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem;display:block}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🧬 BioCS Lab</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('home',this)">🏠 Home</button>
+    <button class="nav-btn" onclick="showPage('dna',this)">🧬 DNA Tools</button>
+    <button class="nav-btn" onclick="showPage('protein',this)">⚛️ Protein</button>
+    <button class="nav-btn" onclick="showPage('align',this)">🔀 Alignment</button>
+    <button class="nav-btn" onclick="showPage('cs',this)">💻 CS Tools</button>
+    <button class="nav-btn" onclick="showPage('viz',this)">📊 Visualizer</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <div class="tagline">Bioinformatics + Computer Science</div>
+    <h1>🧬 BioCS Lab</h1>
+    <p>Professional tools for DNA analysis, protein translation, sequence alignment & CS algorithms</p>
+  </div>
+  <div class="tools-grid">
+    <div class="tool-card" onclick="showPage('dna',null)">
+      <span class="icon">🧬</span>
+      <h4>DNA Analyzer</h4>
+      <p>GC content, complement, transcription, melting temp, codons</p>
+    </div>
+    <div class="tool-card" onclick="showPage('protein',null)">
+      <span class="icon">⚛️</span>
+      <h4>Protein Translator</h4>
+      <p>DNA → RNA → Protein with full codon table</p>
+    </div>
+    <div class="tool-card" onclick="showPage('align',null)">
+      <span class="icon">🔀</span>
+      <h4>Sequence Alignment</h4>
+      <p>Needleman–Wunsch global alignment with dot matrix</p>
+    </div>
+    <div class="tool-card" onclick="showPage('cs',null)">
+      <span class="icon">💻</span>
+      <h4>CS Algorithms</h4>
+      <p>Sorting, binary search, base converter, hash functions</p>
+    </div>
+    <div class="tool-card" onclick="showPage('viz',null)">
+      <span class="icon">📊</span>
+      <h4>Visualizer</h4>
+      <p>GC content & nucleotide composition charts</p>
+    </div>
+  </div>
+  <div class="card" style="background:linear-gradient(135deg,#fff,#f0faf6)">
+    <h3>📌 How to use</h3>
+    <p style="font-size:14px;color:#555;line-height:1.8">
+      1. Click any tool in the navigation bar above.<br>
+      2. Enter your sequence or data in the input box.<br>
+      3. Click the action button to get instant results.<br>
+      4. Use <strong>Load sample</strong> buttons to try example data.
+    </p>
+  </div>
+</div>
+
+<!-- DNA TOOLS PAGE -->
+<div id="page-dna" class="page">
+  <h2>🧬 DNA Sequence Analyzer</h2>
+  <div class="card">
+    <label>Enter DNA sequence (A, T, G, C only)</label>
+    <textarea id="dna-input" rows="4" placeholder="e.g. ATGCGATCGATCGTAGCTAGCTAGCATGCGT"></textarea>
+    <button class="primary" onclick="analyzeDNA()">🔬 Analyze</button>
+    <button class="secondary" onclick="loadSample('dna-input','ATGCGATCGATCGTAGCTAGCTAGCATGCGTAAATTTGGGCCCATGCGT')">Load sample</button>
+    <div id="dna-err"></div>
+  </div>
+  <div id="dna-results" style="display:none">
+    <div class="metrics" id="dna-metrics"></div>
+    <div class="card">
+      <h3>GC / AT Content Bar</h3>
+      <div class="gc-bar"><div class="gc-fill" id="gc-fill" style="width:0%"></div></div>
+      <div style="font-size:12px;color:#666;margin-top:4px" id="gc-label"></div>
+    </div>
+    <div class="card">
+      <h3>Complement Strand (3'→5')</h3>
+      <div class="result-box" id="dna-comp"></div>
+    </div>
+    <div class="card">
+      <h3>Reverse Complement (5'→3')</h3>
+      <div class="result-box" id="dna-rcomp"></div>
+    </div>
+    <div class="card">
+      <h3>mRNA Transcript (T→U)</h3>
+      <div class="result-box" id="dna-rna"></div>
+    </div>
+    <div class="card">
+      <h3>Start Codons (ATG) — positions</h3>
+      <div class="result-box" id="dna-starts"></div>
+    </div>
+    <div class="card">
+      <h3>Stop Codons (TAA / TAG / TGA) — positions</h3>
+      <div class="result-box" id="dna-stops"></div>
+    </div>
+    <div class="card">
+      <h3>Melting Temperature (Tm)</h3>
+      <div class="result-box" id="dna-tm"></div>
+    </div>
+    <div class="card">
+      <h3>Reading Frame (Frame +1)</h3>
+      <div class="result-box" id="dna-frame"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROTEIN PAGE -->
+<div id="page-protein" class="page">
+  <h2>⚛️ Protein Translator</h2>
+  <div class="card">
+    <label>Enter DNA coding sequence (must start with ATG)</label>
+    <textarea id="prot-input" rows="4" placeholder="e.g. ATGAAACCCGGGTTTTAA"></textarea>
+    <button class="primary" onclick="translateProtein()">🔬 Translate</button>
+    <button class="secondary" onclick="loadSample('prot-input','ATGAAACCCGGGTTTTAA')">Load sample</button>
+    <div id="prot-err"></div>
+  </div>
+  <div id="prot-results" style="display:none">
+    <div class="card">
+      <h3>mRNA Sequence (5'→3')</h3>
+      <div class="result-box" id="prot-rna"></div>
+    </div>
+    <div class="card">
+      <h3>Protein Sequence (1-letter code)</h3>
+      <div class="result-box" id="prot-seq"></div>
+    </div>
+    <div class="card">
+      <h3>Codon-by-Codon Breakdown</h3>
+      <div id="prot-codons" class="codon-breakdown"></div>
+    </div>
+    <div class="card">
+      <h3>Protein Properties</h3>
+      <div class="metrics" id="prot-metrics"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📖 Codon → Amino Acid Reference Table</h3>
+    <div id="codon-ref" class="codon-grid"></div>
+  </div>
+</div>
+
+<!-- ALIGNMENT PAGE -->
+<div id="page-align" class="page">
+  <h2>🔀 Sequence Alignment</h2>
+  <div class="card">
+    <label>Sequence 1</label>
+    <input type="text" id="seq1" placeholder="e.g. AGCTAGCT">
+    <label>Sequence 2</label>
+    <input type="text" id="seq2" placeholder="e.g. AGCTAACT">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <div><label style="margin-bottom:2px">Match score</label><input type="text" id="match-sc" value="1" style="width:65px;margin:0"></div>
+      <div><label style="margin-bottom:2px">Mismatch</label><input type="text" id="mis-sc" value="-1" style="width:65px;margin:0"></div>
+      <div><label style="margin-bottom:2px">Gap penalty</label><input type="text" id="gap-sc" value="-2" style="width:65px;margin:0"></div>
+    </div>
+    <button class="primary" onclick="runAlignment()">🔀 Align (Needleman–Wunsch)</button>
+    <button class="secondary" onclick="document.getElementById('seq1').value='AGCTAGCTAGCT';document.getElementById('seq2').value='AGCTAACTCGCT'">Load sample</button>
+  </div>
+  <div id="align-results" style="display:none">
+    <div class="card">
+      <h3>Alignment Statistics</h3>
+      <div class="metrics" id="align-metrics"></div>
+    </div>
+    <div class="card">
+      <h3>Alignment Output <span style="font-size:11px;color:#888">(green=match, red=mismatch, gray=gap)</span></h3>
+      <div id="align-out" class="result-box"></div>
+    </div>
+    <div class="card">
+      <h3>Dot Matrix Plot</h3>
+      <canvas id="dot-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- CS TOOLS PAGE -->
+<div id="page-cs" class="page">
+  <h2>💻 CS Algorithms</h2>
+  <div class="tab-row">
+    <button class="tab active" onclick="csTab('sort',this)">Sorting</button>
+    <button class="tab" onclick="csTab('search',this)">Binary Search</button>
+    <button class="tab" onclick="csTab('binary',this)">Number Bases</button>
+    <button class="tab" onclick="csTab('hash',this)">Hash / Checksum</button>
+    <button class="tab" onclick="csTab('complexity',this)">Big-O Reference</button>
+  </div>
+
+  <div id="cs-sort">
+    <div class="card">
+      <label>Numbers to sort (comma separated)</label>
+      <input type="text" id="sort-input" value="64,34,25,12,22,11,90">
+      <label>Algorithm</label>
+      <select id="sort-algo">
+        <option value="bubble">Bubble Sort — O(n²)</option>
+        <option value="selection">Selection Sort — O(n²)</option>
+        <option value="insertion">Insertion Sort — O(n²)</option>
+        <option value="merge">Merge Sort — O(n log n)</option>
+        <option value="quick">Quick Sort — O(n log n) avg</option>
+      </select>
+      <button class="primary" onclick="runSort()">▶ Sort & Trace</button>
+    </div>
+    <div id="sort-result"></div>
+  </div>
+
+  <div id="cs-search" style="display:none">
+    <div class="card">
+      <label>Array (comma separated — will be sorted automatically)</label>
+      <input type="text" id="bs-arr" value="2,5,8,12,16,23,38,56,72,91">
+      <label>Target value to find</label>
+      <input type="text" id="bs-target" value="23">
+      <button class="primary" onclick="runBinarySearch()">🔍 Search</button>
+    </div>
+    <div id="bs-result"></div>
+  </div>
+
+  <div id="cs-binary" style="display:none">
+    <div class="card">
+      <label>Enter a decimal number (0 – 2147483647)</label>
+      <input type="text" id="base-input" value="255">
+      <button class="primary" onclick="convertBase()">🔄 Convert</button>
+    </div>
+    <div id="base-result"></div>
+  </div>
+
+  <div id="cs-hash" style="display:none">
+    <div class="card">
+      <label>Input string</label>
+      <input type="text" id="hash-input" value="HelloWorld">
+      <button class="primary" onclick="runHash()">🔐 Compute</button>
+    </div>
+    <div id="hash-result"></div>
+  </div>
+
+  <div id="cs-complexity" style="display:none">
+    <div class="card">
+      <h3>Big-O Complexity Cheat Sheet</h3>
+      <div id="complexity-table"></div>
+    </div>
+  </div>
+</div>
+
+<!-- VISUALIZER PAGE -->
+<div id="page-viz" class="page">
+  <h2>📊 Sequence Visualizer</h2>
+  <div class="card">
+    <label>Enter DNA sequences (one per line)</label>
+    <textarea id="viz-input" rows="6" placeholder="ATGCGATCG&#10;GCTAGCTAGC&#10;ATTATCGATC"></textarea>
+    <button class="primary" onclick="runViz()">📊 Generate Charts</button>
+    <button class="secondary" onclick="loadSample('viz-input','ATGCGATCGATCG\nGCTAGCTAGCTAGC\nATTATCGATCATT\nGGGCCCATGCCCATG')">Load sample</button>
+  </div>
+  <div id="viz-results" style="display:none">
+    <div class="card">
+      <h3>GC Content per Sequence (%)</h3>
+      <canvas id="gc-canvas" height="220"></canvas>
+    </div>
+    <div class="card">
+      <h3>Nucleotide Composition per Sequence (stacked %)</h3>
+      <canvas id="nuc-canvas" height="220"></canvas>
+    </div>
+    <div class="metrics" id="viz-metrics"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ── Codon Table ──────────────────────────────────────────────────────────────
+const CODON_TABLE={
+  'TTT':'F','TTC':'F','TTA':'L','TTG':'L',
+  'CTT':'L','CTC':'L','CTA':'L','CTG':'L',
+  'ATT':'I','ATC':'I','ATA':'I','ATG':'M',
+  'GTT':'V','GTC':'V','GTA':'V','GTG':'V',
+  'TCT':'S','TCC':'S','TCA':'S','TCG':'S',
+  'CCT':'P','CCC':'P','CCA':'P','CCG':'P',
+  'ACT':'T','ACC':'T','ACA':'T','ACG':'T',
+  'GCT':'A','GCC':'A','GCA':'A','GCG':'A',
+  'TAT':'Y','TAC':'Y','TAA':'*','TAG':'*',
+  'CAT':'H','CAC':'H','CAA':'Q','CAG':'Q',
+  'AAT':'N','AAC':'N','AAA':'K','AAG':'K',
+  'GAT':'D','GAC':'D','GAA':'E','GAG':'E',
+  'TGT':'C','TGC':'C','TGA':'*','TGG':'W',
+  'CGT':'R','CGC':'R','CGA':'R','CGG':'R',
+  'AGT':'S','AGC':'S','AGA':'R','AGG':'R',
+  'GGT':'G','GGC':'G','GGA':'G','GGG':'G'
+};
+const AA_NAMES={
+  'F':'Phe','L':'Leu','I':'Ile','M':'Met','V':'Val','S':'Ser',
+  'P':'Pro','T':'Thr','A':'Ala','Y':'Tyr','*':'Stop','H':'His',
+  'Q':'Gln','N':'Asn','K':'Lys','D':'Asp','E':'Glu','C':'Cys',
+  'W':'Trp','R':'Arg','G':'Gly'
+};
+
+// ── Navigation ───────────────────────────────────────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) { btn.classList.add('active'); }
+  else {
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      if (b.textContent.toLowerCase().includes(id)) b.classList.add('active');
+    });
+  }
+}
+
+function loadSample(id, val) { document.getElementById(id).value = val; }
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.innerHTML = msg ? `<div class="err">⚠️ ${msg}</div>` : '';
+}
+
+function validateDNA(seq) { return /^[ATGC]+$/.test(seq.toUpperCase()); }
+
+// ── DNA ANALYZER ─────────────────────────────────────────────────────────────
+function analyzeDNA() {
+  const raw = document.getElementById('dna-input').value.trim().toUpperCase().replace(/\s/g, '');
+  showErr('dna-err', '');
+  if (!raw) { showErr('dna-err', 'Please enter a DNA sequence.'); return; }
+  if (!validateDNA(raw)) { showErr('dna-err', 'Invalid characters found. Use only A, T, G, C.'); return; }
+
+  const countOf = c => raw.split('').filter(x => x === c).length;
+  const a = countOf('A'), t = countOf('T'), g = countOf('G'), c = countOf('C');
+  const gc = ((g + c) / raw.length * 100).toFixed(1);
+  const at = ((a + t) / raw.length * 100).toFixed(1);
+
+  const compMap = { 'A': 'T', 'T': 'A', 'G': 'C', 'C': 'G' };
+  const comp = raw.split('').map(n => compMap[n]).join('');
+  const rcomp = comp.split('').reverse().join('');
+  const rna = raw.replace(/T/g, 'U');
+
+  const starts = [], stops = [];
+  for (let i = 0; i + 2 < raw.length; i++) {
+    const codon = raw.substr(i, 3);
+    if (codon === 'ATG') starts.push('pos ' + i);
+    if (['TAA', 'TAG', 'TGA'].includes(codon)) stops.push('pos ' + i + ' (' + codon + ')');
+  }
+
+  const tm = raw.length < 14
+    ? (2 * (a + t) + 4 * (g + c)).toFixed(1)
+    : (64.9 + 41 * (g + c - 16.4) / raw.length).toFixed(1);
+
+  // Reading frame +1
+  let frame = '';
+  for (let i = 0; i + 2 < raw.length; i += 3) {
+    frame += raw.substr(i, 3) + ' ';
+  }
+
+  document.getElementById('dna-results').style.display = 'block';
+  document.getElementById('dna-metrics').innerHTML = `
+    <div class="metric"><div class="metric-val">${raw.length}</div><div class="metric-label">Length (bp)</div></div>
+    <div class="metric"><div class="metric-val">${gc}%</div><div class="metric-label">GC Content</div></div>
+    <div class="metric"><div class="metric-val">${at}%</div><div class="metric-label">AT Content</div></div>
+    <div class="metric"><div class="metric-val">${a}</div><div class="metric-label">Adenine (A)</div></div>
+    <div class="metric"><div class="metric-val">${t}</div><div class="metric-label">Thymine (T)</div></div>
+    <div class="metric"><div class="metric-val">${g}</div><div class="metric-label">Guanine (G)</div></div>
+    <div class="metric"><div class="metric-val">${c}</div><div class="metric-label">Cytosine (C)</div></div>
+    <div class="metric"><div class="metric-val">${starts.length}</div><div class="metric-label">Start codons</div></div>
+    <div class="metric"><div class="metric-val">${stops.length}</div><div class="metric-label">Stop codons</div></div>
+  `;
+  document.getElementById('gc-fill').style.width = gc + '%';
+  document.getElementById('gc-label').textContent = 'GC: ' + gc + '%   |   AT: ' + at + '%';
+  document.getElementById('dna-comp').textContent = comp;
+  document.getElementById('dna-rcomp').textContent = rcomp;
+  document.getElementById('dna-rna').textContent = rna;
+  document.getElementById('dna-starts').textContent = starts.length ? starts.join(',  ') : 'None found';
+  document.getElementById('dna-stops').textContent = stops.length ? stops.join(',  ') : 'None found';
+  document.getElementById('dna-tm').textContent = 'Tm ≈ ' + tm + '°C  (' + (raw.length < 14 ? 'Wallace rule' : 'Marmur formula') + ')';
+  document.getElementById('dna-frame').textContent = frame.trim();
+}
+
+// ── PROTEIN TRANSLATOR ───────────────────────────────────────────────────────
+function translateProtein() {
+  const raw = document.getElementById('prot-input').value.trim().toUpperCase().replace(/\s/g, '');
+  showErr('prot-err', '');
+  if (!raw) { showErr('prot-err', 'Please enter a DNA sequence.'); return; }
+  if (!validateDNA(raw)) { showErr('prot-err', 'Invalid characters. Use only A, T, G, C.'); return; }
+  if (!raw.startsWith('ATG')) { showErr('prot-err', 'Sequence must begin with ATG (start codon).'); return; }
+
+  const rna = raw.replace(/T/g, 'U');
+  let protein = '';
+  const codons = [];
+
+  for (let i = 0; i + 2 < raw.length; i += 3) {
+    const codon = raw.substr(i, 3);
+    if (codon.length < 3) break;
+    const aa = CODON_TABLE[codon] || '?';
+    codons.push({ codon, aa });
+    if (aa === '*') break;
+    protein += aa;
+  }
+
+  const hydrophobic = ['A','V','I','L','M','F','W','P'];
+  const charged = ['K','R','D','E'];
+  const hydCount = protein.split('').filter(a => hydrophobic.includes(a)).length;
+  const charCount = protein.split('').filter(a => charged.includes(a)).length;
+  const polarCount = protein.split('').filter(a => ['S','T','N','Q','Y','C'].includes(a)).length;
+
+  document.getElementById('prot-results').style.display = 'block';
+  document.getElementById('prot-rna').textContent = rna;
+  document.getElementById('prot-seq').textContent = protein || '(empty — no amino acids before stop)';
+
+  const cc = document.getElementById('prot-codons');
+  cc.innerHTML = '';
+  codons.forEach(({ codon, aa }) => {
+    const d = document.createElement('div');
+    d.className = 'codon-pill';
+    const isStop = aa === '*';
+    d.innerHTML = `<div class="dna" style="color:${isStop ? '#e24b4a' : '#1D9E75'}">${codon}</div>
+                   <div class="aa">${isStop ? 'STOP' : aa + ' ' + (AA_NAMES[aa] || '')}</div>`;
+    cc.appendChild(d);
+  });
+
+  document.getElementById('prot-metrics').innerHTML = `
+    <div class="metric"><div class="metric-val">${protein.length}</div><div class="metric-label">Amino acids</div></div>
+    <div class="metric"><div class="metric-val">~${(protein.length * 110).toLocaleString()} Da</div><div class="metric-label">Approx MW</div></div>
+    <div class="metric"><div class="metric-val">${hydCount}</div><div class="metric-label">Hydrophobic AAs</div></div>
+    <div class="metric"><div class="metric-val">${charCount}</div><div class="metric-label">Charged AAs</div></div>
+    <div class="metric"><div class="metric-val">${polarCount}</div><div class="metric-label">Polar AAs</div></div>
+    <div class="metric"><div class="metric-val">${codons.length}</div><div class="metric-label">Total codons</div></div>
+  `;
+}
+
+// Build codon reference table
+(function buildCodonRef() {
+  const ref = document.getElementById('codon-ref');
+  Object.entries(CODON_TABLE).forEach(([codon, aa]) => {
+    const d = document.createElement('div');
+    d.className = 'codon-cell';
+    d.innerHTML = `<span class="codon-key">${codon}</span>${aa === '*' ? '<span style="color:#e24b4a">Stop</span>' : aa + ' ' + (AA_NAMES[aa] || '')}`;
+    ref.appendChild(d);
+  });
+})();
+
+// ── NEEDLEMAN–WUNSCH ALIGNMENT ───────────────────────────────────────────────
+function needlemanWunsch(s1, s2, match, mismatch, gap) {
+  const m = s1.length, n = s2.length;
+  const dp = Array.from({ length: m + 1 }, (_, i) =>
+    Array.from({ length: n + 1 }, (_, j) => i === 0 ? j * gap : j === 0 ? i * gap : 0)
+  );
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const sc = s1[i - 1] === s2[j - 1] ? match : mismatch;
+      dp[i][j] = Math.max(dp[i-1][j-1] + sc, dp[i-1][j] + gap, dp[i][j-1] + gap);
+    }
+  }
+  let i = m, j = n, a1 = '', a2 = '', mid = '';
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && dp[i][j] === dp[i-1][j-1] + (s1[i-1] === s2[j-1] ? match : mismatch)) {
+      a1 = s1[--i] + a1; a2 = s2[--j] + a2; mid = (s1[i] === s2[j] ? '|' : '.') + mid;
+    } else if (i > 0 && dp[i][j] === dp[i-1][j] + gap) {
+      a1 = s1[--i] + a1; a2 = '-' + a2; mid = ' ' + mid;
+    } else {
+      a1 = '-' + a1; a2 = s2[--j] + a2; mid = ' ' + mid;
+    }
+  }
+  return { score: dp[m][n], a1, a2, mid };
+}
+
+function runAlignment() {
+  const s1 = document.getElementById('seq1').value.trim().toUpperCase();
+  const s2 = document.getElementById('seq2').value.trim().toUpperCase();
+  const match = +document.getElementById('match-sc').value || 1;
+  const mis = +document.getElementById('mis-sc').value || -1;
+  const gap = +document.getElementById('gap-sc').value || -2;
+  if (!s1 || !s2) { alert('Please enter both sequences.'); return; }
+
+  const { score, a1, a2, mid } = needlemanWunsch(s1, s2, match, mis, gap);
+  const matches = mid.split('').filter(c => c === '|').length;
+  const identity = (matches / mid.length * 100).toFixed(1);
+  const gaps = a1.split('').filter(c => c === '-').length + a2.split('').filter(c => c === '-').length;
+
+  document.getElementById('align-results').style.display = 'block';
+  document.getElementById('align-metrics').innerHTML = `
+    <div class="metric"><div class="metric-val">${score}</div><div class="metric-label">Alignment score</div></div>
+    <div class="metric"><div class="metric-val">${identity}%</div><div class="metric-label">Identity</div></div>
+    <div class="metric"><div class="metric-val">${matches}</div><div class="metric-label">Matches</div></div>
+    <div class="metric"><div class="metric-val">${gaps}</div><div class="metric-label">Gaps</div></div>
+    <div class="metric"><div class="metric-val">${mid.length}</div><div class="metric-label">Aligned length</div></div>
+  `;
+
+  let html = '';
+  for (let i = 0; i < a1.length; i += 60) {
+    const chunk1 = a1.slice(i, i + 60).split('').map((ch, k) => {
+      const m = mid[i + k];
+      return `<span class="${m === '|' ? 'align-match' : ch === '-' ? 'align-gap' : 'align-mismatch'}">${ch}</span>`;
+    }).join('');
+    const chunkM = mid.slice(i, i + 60);
+    const chunk2 = a2.slice(i, i + 60).split('').map((ch, k) => {
+      const m = mid[i + k];
+      return `<span class="${m === '|' ? 'align-match' : ch === '-' ? 'align-gap' : 'align-mismatch'}">${ch}</span>`;
+    }).join('');
+    html += `<div>Seq1  ${chunk1}</div><div style="color:#aaa">      ${chunkM}</div><div>Seq2  ${chunk2}</div><br>`;
+  }
+  document.getElementById('align-out').innerHTML = html;
+
+  // Dot matrix
+  const cv = document.getElementById('dot-canvas');
+  const size = Math.min(300, s1.length * 8, s2.length * 8, 300);
+  cv.width = size; cv.height = size;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#f7f9fc'; ctx.fillRect(0, 0, size, size);
+  const cw = size / s1.length, ch = size / s2.length;
+  ctx.fillStyle = '#1D9E75';
+  for (let x = 0; x < s1.length; x++)
+    for (let y = 0; y < s2.length; y++)
+      if (s1[x] === s2[y]) ctx.fillRect(x * cw, y * ch, Math.max(2, cw - 1), Math.max(2, ch - 1));
+}
+
+// ── CS ALGORITHMS ────────────────────────────────────────────────────────────
+function csTab(id, btn) {
+  ['sort','search','binary','hash','complexity'].forEach(t =>
+    document.getElementById('cs-' + t).style.display = 'none'
+  );
+  document.getElementById('cs-' + id).style.display = 'block';
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function runSort() {
+  const nums = document.getElementById('sort-input').value.split(',').map(Number).filter(n => !isNaN(n));
+  const algo = document.getElementById('sort-algo').value;
+  if (!nums.length) { alert('Please enter numbers.'); return; }
+  const orig = [...nums];
+  let arr = [...nums], steps = [];
+
+  if (algo === 'bubble') {
+    for (let i = 0; i < arr.length; i++)
+      for (let j = 0; j < arr.length - i - 1; j++)
+        if (arr[j] > arr[j+1]) { [arr[j], arr[j+1]] = [arr[j+1], arr[j]]; steps.push([...arr]); }
+  } else if (algo === 'selection') {
+    for (let i = 0; i < arr.length; i++) {
+      let m = i;
+      for (let j = i+1; j < arr.length; j++) if (arr[j] < arr[m]) m = j;
+      [arr[i], arr[m]] = [arr[m], arr[i]]; steps.push([...arr]);
+    }
+  } else if (algo === 'insertion') {
+    for (let i = 1; i < arr.length; i++) {
+      let key = arr[i], j = i - 1;
+      while (j >= 0 && arr[j] > key) { arr[j+1] = arr[j]; j--; }
+      arr[j+1] = key; steps.push([...arr]);
+    }
+  } else if (algo === 'merge') {
+    function mg(a, l, m, r) {
+      const L = a.slice(l, m+1), R = a.slice(m+1, r+1);
+      let i = 0, j = 0, k = l;
+      while (i < L.length && j < R.length) a[k++] = L[i] <= R[j] ? L[i++] : R[j++];
+      while (i < L.length) a[k++] = L[i++];
+      while (j < R.length) a[k++] = R[j++];
+      steps.push([...a]);
+    }
+    function ms(a, l, r) { if (l < r) { const m = Math.floor((l+r)/2); ms(a,l,m); ms(a,m+1,r); mg(a,l,m,r); } }
+    ms(arr, 0, arr.length - 1);
+  } else {
+    function qs(a, l, r) {
+      if (l >= r) return;
+      let p = a[r], i = l;
+      for (let j = l; j < r; j++) if (a[j] <= p) { [a[i], a[j]] = [a[j], a[i]]; i++; }
+      [a[i], a[r]] = [a[r], a[i]]; steps.push([...a]);
+      qs(a, l, i-1); qs(a, i+1, r);
+    }
+    qs(arr, 0, arr.length - 1);
+  }
+
+  const div = document.getElementById('sort-result');
+  const shown = steps.slice(-10);
+  div.innerHTML = `<div class="card">
+    <div class="metrics">
+      <div class="metric"><div class="metric-val" style="font-size:14px">${orig.join(', ')}</div><div class="metric-label">Original array</div></div>
+      <div class="metric"><div class="metric-val" style="font-size:14px;color:#1D9E75">${arr.join(', ')}</div><div class="metric-label">Sorted array</div></div>
+      <div class="metric"><div class="metric-val">${steps.length}</div><div class="metric-label">Total steps</div></div>
+    </div>
+    <h3 style="margin-top:1rem">Last ${shown.length} steps</h3>
+    <div class="result-box">${shown.map((s, i) => 'Step ' + (steps.length - shown.length + i + 1) + ': [' + s.join(', ') + ']').join('\n')}</div>
+  </div>`;
+}
+
+function runBinarySearch() {
+  const arr = document.getElementById('bs-arr').value.split(',').map(Number).filter(n => !isNaN(n)).sort((a,b) => a-b);
+  const target = +document.getElementById('bs-target').value;
+  let lo = 0, hi = arr.length - 1, steps = [], found = -1;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    steps.push({ lo, mid, hi, val: arr[mid] });
+    if (arr[mid] === target) { found = mid; break; }
+    else if (arr[mid] < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  const div = document.getElementById('bs-result');
+  div.innerHTML = `<div class="card">
+    <div class="metrics">
+      <div class="metric"><div class="metric-val">${arr.join(', ')}</div><div class="metric-label">Sorted array</div></div>
+      <div class="metric"><div class="metric-val" style="color:${found >= 0 ? '#1D9E75' : '#e24b4a'}">${found >= 0 ? 'Found ✓' : 'Not found ✗'}</div><div class="metric-label">Result</div></div>
+      <div class="metric"><div class="metric-val">${found >= 0 ? 'Index ' + found : '—'}</div><div class="metric-label">Position</div></div>
+      <div class="metric"><div class="metric-val">${steps.length}</div><div class="metric-label">Comparisons</div></div>
+    </div>
+    <h3 style="margin-top:1rem">Search trace</h3>
+    <div class="result-box">${steps.map(s => 'lo=' + s.lo + '  mid=' + s.mid + '  hi=' + s.hi + '  → checked value: ' + s.val).join('\n')}</div>
+  </div>`;
+}
+
+function convertBase() {
+  const n = parseInt(document.getElementById('base-input').value);
+  if (isNaN(n) || n < 0) { alert('Enter a valid non-negative decimal number.'); return; }
+  document.getElementById('base-result').innerHTML = `<div class="card"><div class="metrics">
+    <div class="metric"><div class="metric-val">${n}</div><div class="metric-label">Decimal (base 10)</div></div>
+    <div class="metric"><div class="metric-val" style="font-size:13px">${n.toString(2)}</div><div class="metric-label">Binary (base 2)</div></div>
+    <div class="metric"><div class="metric-val">${n.toString(8)}</div><div class="metric-label">Octal (base 8)</div></div>
+    <div class="metric"><div class="metric-val">${n.toString(16).toUpperCase()}</div><div class="metric-label">Hexadecimal (base 16)</div></div>
+    <div class="metric"><div class="metric-val">${n.toString(2).length}</div><div class="metric-label">Bits required</div></div>
+    <div class="metric"><div class="metric-val">${Math.ceil(n.toString(2).length / 8)}</div><div class="metric-label">Bytes required</div></div>
+  </div></div>`;
+}
+
+function djb2(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h) + str.charCodeAt(i) | 0;
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+function runHash() {
+  const s = document.getElementById('hash-input').value;
+  const ascii = s.split('').reduce((sum, c) => sum + c.charCodeAt(0), 0);
+  const xor = s.split('').reduce((a, c) => a ^ c.charCodeAt(0), 0);
+  document.getElementById('hash-result').innerHTML = `<div class="card"><div class="metrics">
+    <div class="metric"><div class="metric-val" style="font-size:14px">${djb2(s)}</div><div class="metric-label">DJB2 hash (hex)</div></div>
+    <div class="metric"><div class="metric-val">${ascii}</div><div class="metric-label">ASCII checksum</div></div>
+    <div class="metric"><div class="metric-val">${xor}</div><div class="metric-label">XOR checksum</div></div>
+    <div class="metric"><div class="metric-val">${s.length}</div><div class="metric-label">String length</div></div>
+    <div class="metric"><div class="metric-val">${new Blob([s]).size}</div><div class="metric-label">Bytes (UTF-8)</div></div>
+  </div>
+  <h3 style="margin-top:1rem">Character → ASCII codes</h3>
+  <div class="result-box">${s.split('').map(c => c + '→' + c.charCodeAt(0)).join('   ')}</div>
+  </div>`;
+}
+
+document.getElementById('complexity-table').innerHTML = `<div class="metrics">
+  ${[
+    ['O(1)', 'Constant', 'Array access, hash lookup'],
+    ['O(log n)', 'Logarithmic', 'Binary search'],
+    ['O(n)', 'Linear', 'Linear search, traversal'],
+    ['O(n log n)', 'Linearithmic', 'Merge sort, Quick sort (avg)'],
+    ['O(n²)', 'Quadratic', 'Bubble, Selection, Insertion sort'],
+    ['O(n³)', 'Cubic', 'Matrix multiplication (naive)'],
+    ['O(2ⁿ)', 'Exponential', 'Subset enumeration, backtracking'],
+    ['O(n!)', 'Factorial', 'Permutations, TSP brute force']
+  ].map(([big, name, ex]) =>
+    `<div class="metric"><div class="metric-val" style="font-size:15px">${big}</div><div class="metric-label"><strong>${name}</strong> — ${ex}</div></div>`
+  ).join('')}
+</div>`;
+
+// ── VISUALIZER ───────────────────────────────────────────────────────────────
+let gcChart = null, nucChart = null;
+
+function runViz() {
+  const lines = document.getElementById('viz-input').value.trim()
+    .split('\n').map(l => l.trim().toUpperCase()).filter(l => l && validateDNA(l));
+  if (!lines.length) { alert('Please enter at least one valid DNA sequence.'); return; }
+
+  document.getElementById('viz-results').style.display = 'block';
+  const labels = lines.map((_, i) => 'Seq ' + (i + 1));
+
+  const gcVals = lines.map(seq => {
+    const g = seq.split('').filter(c => c === 'G').length;
+    const c = seq.split('').filter(c => c === 'C').length;
+    return +((g + c) / seq.length * 100).toFixed(1);
+  });
+
+  if (gcChart) gcChart.destroy();
+  gcChart = new Chart(document.getElementById('gc-canvas'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'GC Content (%)',
+        data: gcVals,
+        backgroundColor: gcVals.map(v => v > 65 ? '#e24b4a' : v < 35 ? '#BA7517' : '#1D9E75'),
+        borderRadius: 5
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { min: 0, max: 100, title: { display: true, text: 'GC Content (%)' } } }
+    }
+  });
+
+  const getCount = (seq, base) => seq.split('').filter(c => c === base).length;
+  const pct = (seq, base) => +((getCount(seq, base) / seq.length) * 100).toFixed(1);
+
+  if (nucChart) nucChart.destroy();
+  nucChart = new Chart(document.getElementById('nuc-canvas'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'A', data: lines.map(s => pct(s,'A')), backgroundColor: '#e24b4a', borderRadius: 2 },
+        { label: 'T', data: lines.map(s => pct(s,'T')), backgroundColor: '#378ADD', borderRadius: 2 },
+        { label: 'G', data: lines.map(s => pct(s,'G')), backgroundColor: '#1D9E75', borderRadius: 2 },
+        { label: 'C', data: lines.map(s => pct(s,'C')), backgroundColor: '#BA7517', borderRadius: 2 }
+      ]
+    },
+    options: {
+      scales: {
+        x: { stacked: true },
+        y: { stacked: true, max: 100, title: { display: true, text: '%' } }
+      }
+    }
+  });
+
+  const avgGC = (gcVals.reduce((a, b) => a + b, 0) / gcVals.length).toFixed(1);
+  document.getElementById('viz-metrics').innerHTML = `
+    <div class="metric"><div class="metric-val">${lines.length}</div><div class="metric-label">Sequences analyzed</div></div>
+    <div class="metric"><div class="metric-val">${avgGC}%</div><div class="metric-label">Average GC content</div></div>
+    <div class="metric"><div class="metric-val">${Math.max(...gcVals)}%</div><div class="metric-label">Highest GC</div></div>
+    <div class="metric"><div class="metric-val">${Math.min(...gcVals)}%</div><div class="metric-label">Lowest GC</div></div>
+    <div class="metric"><div class="metric-val">${lines.reduce((s,l)=>s+l.length,0)}</div><div class="metric-label">Total bases</div></div>
+  `;
+}
+</script>
+</body>
+</html>
